@@ -24,7 +24,8 @@ export default function Header() {
               <NavLink href="/dashboard/missions" label="미션" />
               <NavLink href="/dashboard/artifacts" label="산출물" />
               <NavLink href="/dashboard/coach" label="AI 코치" />
-              <NavLink href="/dashboard/reflection" label="회고" />
+              <NavLink href="/dashboard/frameworks" label="YC 툴킷" />
+              <NavLink href="/dashboard/reflection" label="주간 업데이트" />
             </>
           ) : (
             <>

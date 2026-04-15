@@ -4,15 +4,22 @@ import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { getState, addChatMessage } from "@/lib/store";
 import { tracks } from "@/lib/data/tracks";
+import {
+  progressClassifier,
+  stageOKRs,
+  ycInterviewScript,
+  caseStudies,
+  ideaValidationChecklist,
+} from "@/lib/data/yc-frameworks";
 import type { ChatMessage, User, UserTrack, Track } from "@/lib/types";
 
 const quickActions = [
   { label: "이번 주 뭘 해야 하나요?", icon: "🎯" },
-  { label: "인터뷰 질문지를 만들어주세요", icon: "📋" },
-  { label: "랜딩페이지 카피를 도와주세요", icon: "📝" },
-  { label: "가격을 어떻게 정해야 하나요?", icon: "💰" },
-  { label: "타겟 고객을 좁혀주세요", icon: "🎯" },
-  { label: "지금 가장 중요한 건 뭐예요?", icon: "🔥" },
+  { label: "YC 인터뷰 5문항 알려주세요", icon: "📋" },
+  { label: "내가 지금 가짜 진척에 빠졌나요?", icon: "⚠️" },
+  { label: "내 단계의 KPI가 뭔가요?", icon: "📊" },
+  { label: "아이디어 검증 체크리스트", icon: "✅" },
+  { label: "비슷한 실패 사례가 있나요?", icon: "📉" },
 ];
 
 export default function CoachPage() {
@@ -57,8 +64,45 @@ export default function CoachPage() {
       return `이번 주 목표: ${currentWeek.objectiveKo}\n\n지금 해야 할 미션: **${next.titleKo}**\n${next.descriptionKo}\n\n예상 시간: ${next.estimatedMinutes}분\n\n💡 팁: ${next.tips[0]}\n\n지금 바로 시작하세요. 완벽하지 않아도 됩니다. 실행이 먼저입니다.`;
     }
 
-    if (msg.includes("인터뷰") || msg.includes("질문")) {
-      return `고객 인터뷰 질문지를 만들어드리겠습니다.\n\n핵심 원칙:\n- 과거 행동을 물어보세요 (\"마지막으로 이 문제를 겪은 게 언제였나요?\")\n- 현재 해결 방법을 물어보세요 (\"지금은 어떻게 하고 계세요?\")\n- \"이거 쓰실래요?\"는 절대 묻지 마세요\n\n추천 질문:\n\n1. 최근에 [문제]를 겪은 적이 있으신가요?\n2. 그때 어떻게 해결하셨나요?\n3. 그 방법에서 가장 불편한 점은 뭔가요?\n4. 이 문제를 해결하는 데 돈이나 시간을 쓰고 계신가요?\n5. 이상적으로는 어떻게 되면 좋겠나요?\n6. 다른 도구나 서비스를 찾아보신 적 있나요?\n7. 이 문제가 얼마나 자주 발생하나요?\n8. 이 문제 때문에 포기한 적이 있나요?\n9. 같은 문제를 겪는 사람이 주변에 있나요?\n10. 이게 해결되면 가장 큰 변화는 뭘까요?\n\n[산출물 페이지](/dashboard/artifacts)에서 AI로 맞춤 질문지를 생성할 수도 있습니다.`;
+    if (msg.includes("인터뷰") || msg.includes("질문") || msg.includes("yc 5") || msg.includes("5문항")) {
+      const script = ycInterviewScript.questions
+        .map((q) => `${q.id}. **${q.question}**\n   — ${q.purpose}\n   후속: "${q.followUp}"`)
+        .join("\n\n");
+      return `**YC 공식 고객 인터뷰 5문항** (Eric Migicovsky, 2019 Week 1)\n\n> ${ycInterviewScript.coreRule}\n\n${script}\n\n**기록 표** (각 인터뷰마다):\n${ycInterviewScript.recordingTemplate.columns.map((c) => `- ${c}`).join("\n")}\n\n[산출물 페이지](/dashboard/artifacts)에서 맞춤 질문지로 확장할 수 있습니다.`;
+    }
+
+    if (msg.includes("가짜") || msg.includes("fake") || msg.includes("진척")) {
+      return `**진짜 진척 vs 가짜 진척** (YC 반복 경고)\n\n✓ **진짜 진척** (KPI를 직접 움직이는 활동)\n${progressClassifier.realProgress.map((p) => `- ${p}`).join("\n")}\n\n✗ **가짜 진척** (배우는 느낌만, KPI 안 움직임)\n${progressClassifier.fakeProgress.map((p) => `- ${p}`).join("\n")}\n\n**체크**: 이번 주 시간의 70% 이상을 진짜 진척에 썼나요? 아니라면 달력을 다시 짜세요.\n\n한국 창업자 특별 경고: **정부지원사업 서류 작업이 Primary KPI 시간을 잠식**하는 것이 가장 흔한 가짜 진척입니다.`;
+    }
+
+    if (msg.includes("kpi") || msg.includes("okr") || msg.includes("단계")) {
+      const stages = stageOKRs
+        .map(
+          (s) =>
+            `**${s.stageKo}** — ${s.objective}\n주 KPI: \`${s.primaryKPI}\`\n주간 체크: ${s.weeklyCheckQuestion}`
+        )
+        .join("\n\n");
+      return `**단계별 핵심 KPI** (YC 기준)\n\n${stages}\n\n지금 당신의 단계를 알려주시면 위험 신호와 KR을 좁혀드리겠습니다.`;
+    }
+
+    if (msg.includes("검증") || msg.includes("체크리스트") || msg.includes("아이디어")) {
+      const list = ideaValidationChecklist
+        .map(
+          (c, i) =>
+            `${i + 1}. **${c.question}**\n   ✓ 통과: ${c.pass}\n   ✗ 실패: ${c.fail}`
+        )
+        .join("\n\n");
+      return `**아이디어 검증 체크리스트** (YC 기준)\n\n${list}\n\n5개 중 3개 이상 ✗라면, MVP 개발 전에 고객 대화로 돌아가세요. (SISP: Solution In Search of Problem 회피)`;
+    }
+
+    if (msg.includes("실패") || msg.includes("사례") || msg.includes("케이스")) {
+      const cases = caseStudies
+        .map(
+          (c) =>
+            `[${c.type === "success" ? "✓" : "✗"}] **${c.name}**\n${c.summary}\n→ 교훈: ${c.lesson}`
+        )
+        .join("\n\n");
+      return `**YC 사례 연구** (성공 3 / 실패 2)\n\n${cases}\n\n당신의 상황과 비슷한 사례가 있나요? 구체적으로 알려주시면 매칭된 경고를 드립니다.`;
     }
 
     if (msg.includes("랜딩") || msg.includes("카피") || msg.includes("페이지")) {

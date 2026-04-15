@@ -199,8 +199,9 @@ export default function DashboardPage() {
             <h3 className="font-bold text-sm mb-3">빠른 실행</h3>
             <div className="space-y-2">
               <QuickLink href="/dashboard/coach" icon="🤖" label="AI 코치에게 질문" />
+              <QuickLink href="/dashboard/frameworks" icon="🧰" label="YC 툴킷 (PSI/실험/검증)" />
               <QuickLink href="/dashboard/artifacts" icon="📝" label="산출물 만들기" />
-              <QuickLink href="/dashboard/reflection" icon="🔄" label="이번 주 회고" />
+              <QuickLink href="/dashboard/reflection" icon="🔄" label="주간 업데이트" />
             </div>
           </div>
 

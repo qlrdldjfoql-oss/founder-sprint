@@ -134,6 +134,13 @@ export interface Reflection {
   metrics: ReflectionMetrics;
   aiFeedback?: string;
   submittedAt: string;
+  // ── YC Weekly Update Format (optional, new) ──
+  weeklyGoal?: string;
+  goalAchieved?: "hit" | "partial" | "miss";
+  biggestBlocker?: string;
+  tasksAndImpact?: string;
+  stage?: string; // stage id from stageOKRs
+  fakeProgressHours?: number; // time spent on "fake progress" activities
 }
 
 export interface ReflectionMetrics {
